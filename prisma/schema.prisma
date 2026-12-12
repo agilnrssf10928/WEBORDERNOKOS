@@ -20,7 +20,11 @@ model User {
   deposits      Deposit[]
   transactions  WalletTransaction[]
 }
-enum Role { USER ADMIN }
+
+enum Role {
+  USER
+  ADMIN
+}
 
 model Order {
   id             String      @id @default(cuid())
@@ -49,6 +53,7 @@ model Order {
   @@index([status, expiresAt])
   @@index([activationId])
 }
+
 enum OrderStatus {
   PENDING
   OK
@@ -75,6 +80,7 @@ model Deposit {
   @@index([userId, createdAt])
   @@index([status, expiresAt])
 }
+
 enum DepositStatus {
   PENDING
   PAID
@@ -96,6 +102,7 @@ model WalletTransaction {
   createdAt     DateTime      @default(now())
   @@index([userId, createdAt])
 }
+
 enum WalletTxType {
   DEPOSIT
   ORDER_DEBIT
