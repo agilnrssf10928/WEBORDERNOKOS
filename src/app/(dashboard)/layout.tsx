@@ -1,19 +1,19 @@
-import { redirect } from 'next/navigation';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { Nav } from '@/components/layout/Nav';
+import type { Metadata } from 'next';
+import './globals.css';
+import { Providers } from '@/components/providers';
 
-// Auth guard di sisi server. Semua API juga tetap cek session sendiri.
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect('/login');
+export const metadata: Metadata = {
+  title: 'Nokos Reseller',
+  description: 'Nomor virtual untuk verifikasi OTP',
+};
 
+// Dark mode dipaksa aktif lewat class "dark" di <html>.
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen">
-      <Nav />
-      <main className="pb-24 md:pl-56">
-        <div className="mx-auto max-w-3xl p-4">{children}</div>
-      </main>
-    </div>
+    <html lang="id" className="dark">
+      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+        <Providers>{children}</Providers>
+      </body>
+    </html>
   );
 }
