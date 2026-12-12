@@ -49,7 +49,13 @@ model Order {
   @@index([status, expiresAt])
   @@index([activationId])
 }
-enum OrderStatus { PENDING OK CANCELLED EXPIRED REFUNDED }
+enum OrderStatus {
+  PENDING
+  OK
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
 
 model Deposit {
   id             String         @id @default(cuid())
@@ -69,7 +75,12 @@ model Deposit {
   @@index([userId, createdAt])
   @@index([status, expiresAt])
 }
-enum DepositStatus { PENDING PAID EXPIRED FAILED }
+enum DepositStatus {
+  PENDING
+  PAID
+  EXPIRED
+  FAILED
+}
 
 model WalletTransaction {
   id            String        @id @default(cuid())
@@ -85,4 +96,9 @@ model WalletTransaction {
   createdAt     DateTime      @default(now())
   @@index([userId, createdAt])
 }
-enum WalletTxType { DEPOSIT ORDER_DEBIT ORDER_REFUND ADMIN_ADJUST }
+enum WalletTxType {
+  DEPOSIT
+  ORDER_DEBIT
+  ORDER_REFUND
+  ADMIN_ADJUST
+}
