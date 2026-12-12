@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  role          Role      @default(USER)
+  balance       Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  orders        Order[]
+  deposits      Deposit[]
+  transactions  WalletTransaction[]
+}
+enum Role { USER ADMIN }
+
+model Order {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  activationId   Int         @unique
+  phone          String
+  service        String
+  serviceName    String?
+  country        Int
+  countryName    String?
+  server         String
+  operator       String?
+  costUsd        Decimal     @db.Decimal(10, 4)
+  usdIdrRate     Decimal     @db.Decimal(12, 2)
+  priceCharged   Int
+  status         OrderStatus @default(PENDING)
+  otp            String?
+  sms            String?
+  expiresAt      DateTime
+  finishedAt     DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  lastCheckedAt  DateTime?
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@index([activationId])
+}
+enum OrderStatus { PENDING OK CANCELLED EXPIRED REFUNDED }
+
+model Deposit {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id])
+  transactionId  String         @unique
+  amount         Int
+  payAmount      Int
+  bonusPercent   Int?
+  bonusAmount    Int?
+  qrisUrl        String         @db.Text
+  status         DepositStatus  @default(PENDING)
+  expiresAt      DateTime
+  paidAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+enum DepositStatus { PENDING PAID EXPIRED FAILED }
+
+model WalletTransaction {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  type          WalletTxType
+  amount        Int
+  balanceBefore Int
+  balanceAfter  Int
+  orderId       String?
+  depositId     String?
+  note          String?
+  createdAt     DateTime      @default(now())
+  @@index([userId, createdAt])
+}
+enum WalletTxType { DEPOSIT ORDER_DEBIT ORDER_REFUND ADMIN_ADJUST }
